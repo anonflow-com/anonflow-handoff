@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/anonflow-com/anonflow-handoff/main/api/schemas/anonflow.modality.v1.schema.json",
+  "$comment": "Draft. No service implements this schema yet, and it can change.",
+  "title": "anonflow.modality/v1",
+  "description": "Capability descriptor for one channel. Declares what a channel can present and what it can capture, whether consent is required, and which captures are observed versus inferred. This is the registry entry an interaction selects through prompt.modality_id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "modality_id", "kind", "directions", "capabilities", "consent"],
+  "properties": {
+    "schema": {"const": "anonflow.modality/v1"},
+    "modality_id": {"type": "string", "pattern": "^urn:anonflow:modality:[a-z0-9_-]{2,32}$"},
+    "kind": {
+      "enum": [
+        "qr", "camera", "gesture", "keyboard", "touch", "voice",
+        "iot_mqtt", "iot_coap", "email_otp", "device_code",
+        "gui", "tui", "vui", "mcp", "a2a"
+      ]
+    },
+    "directions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["present", "capture"]}
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["present", "observed", "inferred"],
+      "properties": {
+        "present": {
+          "description": "Structured payload kinds this channel can render.",
+          "type": "array",
+          "items": {"enum": ["text", "url", "qr_matrix", "image", "audio", "haptic", "none"]}
+        },
+        "observed": {
+          "description": "Direct human or device signals recorded without interpretation.",
+          "type": "array",
+          "items": {"enum": ["keypress", "tap", "swipe", "scan", "code_entry", "spoken_word", "signed_button", "device_state"]}
+        },
+        "inferred": {
+          "description": "Signals produced by a model or classifier rather than direct input.",
+          "type": "array",
+          "items": {"enum": ["gesture_recognised", "voice_intent", "face_present", "attention_score", "none"]}
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_payload_bytes": {"type": "integer", "minimum": 0, "maximum": 1048576},
+        "max_duration_ms": {"type": "integer", "minimum": 100, "maximum": 3600000},
+        "locales": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$"}
+        },
+        "offline_capable": {"type": "boolean"}
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "purpose"],
+      "properties": {
+        "required": {"type": "boolean"},
+        "purpose": {"type": "string", "minLength": 8, "maxLength": 256},
+        "retention_days": {"type": "integer", "minimum": 0, "maximum": 3650}
+      }
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transport"],
+      "properties": {
+        "transport": {"enum": ["http", "websocket", "mqtt", "coap", "ble", "usb", "local_process", "none"]},
+        "address_ref": {
+          "type": "string",
+          "description": "Reference to a device address held by its owner, never a credential.",
+          "pattern": "^(vault|blob|env|inline):[A-Za-z0-9._:/@-]{1,200}$"
+        },
+        "requires_pairing": {"type": "boolean"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"consent": {"properties": {"required": {"const": true}}, "required": ["required"]}}, "required": ["consent"]},
+      "then": {
+        "properties": {
+          "consent": {"required": ["retention_days"]}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capabilities": {"properties": {"inferred": {"contains": {"const": "gesture_recognised"}}}, "required": ["inferred"]}
+        },
+        "required": ["capabilities"]
+      },
+      "then": {
+        "properties": {
+          "consent": {"properties": {"required": {"const": true}}}
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/anonflow-com/anonflow-handoff/main/api/schemas/anonflow.receipt.v1.schema.json",
+  "$comment": "Draft. No service implements this schema yet, and it can change.",
+  "title": "anonflow.receipt/v1",
+  "description": "The durable answer to 'what did the human actually say or do'. Separates four delivery states (accepted, sent, delivered, read) because an accepted request is not a delivered message, and separates observed from inferred response data because a classified gesture is not testimony.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt_id", "interaction_id", "channel", "modality_id", "delivery", "created_at"],
+  "properties": {
+    "schema": {"const": "anonflow.receipt/v1"},
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^urn:anonflow:receipt:[0-9A-Za-z._:-]{1,64}$"
+    },
+    "interaction_id": {
+      "type": "string",
+      "pattern": "^urn:anonflow:session:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "channel": {
+      "enum": [
+        "qr", "camera", "gesture", "keyboard", "touch", "voice",
+        "iot_mqtt", "iot_coap", "email_otp", "device_code",
+        "gui", "tui", "vui", "mcp", "a2a"
+      ]
+    },
+    "modality_id": {"type": "string", "pattern": "^urn:anonflow:modality:[a-z0-9_-]{2,32}$"},
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "source"],
+      "properties": {
+        "kind": {"enum": ["affirmation", "rejection", "cancellation", "utterance", "code", "scan", "signal", "silence", "error"]},
+        "source": {
+          "enum": ["observed", "inferred"],
+          "description": "observed: recorded directly from input. inferred: produced by a model or classifier."
+        },
+        "value": {"type": "string", "maxLength": 4096, "description": "Normalised answer. Never a secret value."},
+        "reason_code": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Machine-readable cause when the human refused or the answer was rejected, e.g. confirmation_mismatch. Distinct from delivery.error_code, which describes transport."
+        },
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "locale": {"type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$"},
+        "normaliser": {"type": "string", "maxLength": 64, "description": "Version of the NL/DSL normalisation that produced value."}
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "at"],
+      "properties": {
+        "state": {
+          "enum": ["accepted", "sent", "delivered", "read", "failed", "expired"],
+          "description": "accepted means the request was taken, not that anything reached a human."
+        },
+        "at": {"type": "string", "format": "date-time"},
+        "transport_ref": {"type": "string", "maxLength": 200, "description": "Reference to the transport record, e.g. a bridge execution id."},
+        "error_code": {"type": "string", "maxLength": 128, "description": "Machine-readable cause, e.g. smtp_535. Never an operator-facing opaque label."}
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["granted", "purpose"],
+      "properties": {
+        "granted": {"type": "boolean"},
+        "purpose": {"type": "string", "minLength": 8, "maxLength": 256},
+        "consent_ref": {"type": "string", "maxLength": 200}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest"],
+      "properties": {
+        "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "pointer": {"type": "string", "maxLength": 400, "description": "Where the evidence lives. A pointer, not the payload."},
+        "retention_days": {"type": "integer", "minimum": 0, "maximum": 3650}
+      }
+    },
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["self"],
+      "properties": {
+        "prev": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+        "self": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "signed_by": {"type": "string", "maxLength": 128},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"response": {"properties": {"kind": {"const": "rejection"}}, "required": ["kind"]}},
+        "required": ["response"]
+      },
+      "then": {
+        "properties": {"response": {"required": ["reason_code"]}},
+        "description": "A refusal without a machine-readable reason is unusable as evidence; the QR hijack guard depends on this."
+      }
+    },
+    {
+      "if": {
+        "properties": {"response": {"properties": {"source": {"const": "inferred"}}, "required": ["source"]}},
+        "required": ["response"]
+      },
+      "then": {"required": ["consent"]}
+    },
+    {
+      "if": {
+        "properties": {"delivery": {"properties": {"state": {"enum": ["failed", "expired"]}}, "required": ["state"]}},
+        "required": ["delivery"]
+      },
+      "then": {
+        "properties": {"delivery": {"required": ["error_code"]}}
+      }
+    }
+  ]
+}
