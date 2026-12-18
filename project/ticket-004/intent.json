@@ -1,0 +1,79 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "Add Anonflow schema examples and check",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tests/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4ad9689ed805ee5ad20ec6f4cb62488e1fe32b1f",
+    "targetBranch": "main",
+    "outcome": "The draft Anonflow v1 schemas can be checked with one command against fifteen examples.",
+    "nonGoals": [
+      "No schema change.",
+      "No CI workflow, handoff documents or copied sources."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep one example file per schema under tests/, with the expected errors next to each example.",
+      "components": [
+        {
+          "name": "anonflow-schema-tests",
+          "paths": [
+            "tests/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 tests/test_schemas.py"
+        ],
+        "evidence": "Three tests pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 tests/test_schemas.py"
+        ],
+        "evidence": "One test rejects secret fields; the values were read before publication."
+      }
+    ]
+  }
+}

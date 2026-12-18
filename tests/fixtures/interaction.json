@@ -1,0 +1,219 @@
+[
+  {
+    "name": "handoff",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.interaction/v1",
+      "interaction_id": "urn:anonflow:session:806c7ff0-9ce5-5d3f-a02b-2bc8de937bd7",
+      "initiator": {
+        "system": "personauth",
+        "principal": "service:handoff",
+        "transport": "rest"
+      },
+      "subject": {
+        "subject_id": "device:new-phone",
+        "kind": "device",
+        "locale": "pl-PL"
+      },
+      "channel": "qr",
+      "verb": "confirm",
+      "prompt": {
+        "payload_ref": "ticket:handoff-8814",
+        "modality_id": "urn:anonflow:modality:qr-badge",
+        "instruction": "Telefon pokazuje numer — potwierdź go na komputerze",
+        "locale": "pl-PL"
+      },
+      "anti_hijack": {
+        "confirmation_value": "63",
+        "deny_on_mismatch": true,
+        "max_per_source_per_hour": 30
+      },
+      "validity": {
+        "deadline": "2026-12-11T21:10:00Z",
+        "max_attempts": 1
+      },
+      "state": "awaiting",
+      "created_at": "2026-12-11T21:08:00Z",
+      "updated_at": "2026-12-11T21:08:00Z",
+      "chain": {
+        "prev": null,
+        "self": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    }
+  },
+  {
+    "name": "qr.answered",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.interaction/v1",
+      "interaction_id": "urn:anonflow:session:8a1b2c3d-4e5f-4a6b-7c8d-9e0f1a2b3c4d",
+      "initiator": {
+        "system": "personauth",
+        "principal": "service:qr-login",
+        "transport": "rest"
+      },
+      "subject": {
+        "subject_id": "human:owner",
+        "kind": "human",
+        "locale": "pl-PL"
+      },
+      "channel": "qr",
+      "verb": "confirm",
+      "prompt": {
+        "payload_ref": "ticket:qr-request-8812",
+        "modality_id": "urn:anonflow:modality:qr-badge",
+        "instruction": "Zeskanuj kod i potwierdź numer",
+        "locale": "pl-PL"
+      },
+      "anti_hijack": {
+        "confirmation_value": "47",
+        "deny_on_mismatch": true,
+        "max_per_source_per_hour": 30
+      },
+      "validity": {
+        "deadline": "2026-12-11T14:02:00Z",
+        "max_attempts": 1
+      },
+      "state": "answered",
+      "created_at": "2026-12-11T14:00:00Z",
+      "updated_at": "2026-12-11T14:00:00Z",
+      "chain": {
+        "prev": null,
+        "self": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "outcome": {
+        "receipt_ref": "urn:anonflow:receipt:qr-20261211-ok",
+        "value": "confirmed"
+      }
+    }
+  },
+  {
+    "name": "qr",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.interaction/v1",
+      "interaction_id": "urn:anonflow:session:8a1b2c3d-4e5f-4a6b-7c8d-9e0f1a2b3c4d",
+      "initiator": {
+        "system": "personauth",
+        "principal": "service:qr-login",
+        "transport": "rest"
+      },
+      "subject": {
+        "subject_id": "human:owner",
+        "kind": "human",
+        "locale": "pl-PL"
+      },
+      "channel": "qr",
+      "verb": "confirm",
+      "prompt": {
+        "payload_ref": "ticket:qr-request-8812",
+        "modality_id": "urn:anonflow:modality:qr-badge",
+        "instruction": "Zeskanuj kod i potwierdź numer",
+        "locale": "pl-PL"
+      },
+      "anti_hijack": {
+        "confirmation_value": "47",
+        "deny_on_mismatch": true,
+        "max_per_source_per_hour": 30
+      },
+      "validity": {
+        "deadline": "2026-12-11T14:02:00Z",
+        "max_attempts": 1
+      },
+      "state": "awaiting",
+      "created_at": "2026-12-11T14:00:00Z",
+      "updated_at": "2026-12-11T14:00:00Z",
+      "chain": {
+        "prev": null,
+        "self": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  },
+  {
+    "name": "tellmesh-key",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.interaction/v1",
+      "interaction_id": "urn:anonflow:session:5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
+      "initiator": {
+        "system": "tellmesh",
+        "principal": "service:esp32key",
+        "transport": "rest"
+      },
+      "subject": {
+        "subject_id": "device:key-esp32",
+        "kind": "device",
+        "locale": "pl-PL"
+      },
+      "channel": "qr",
+      "verb": "confirm",
+      "prompt": {
+        "payload_ref": "ticket:tellmesh-approve-devices?code4=8812",
+        "modality_id": "urn:anonflow:modality:qr-badge",
+        "instruction": "Zeskanuj kod kluczem i zatwierdź na telefonie",
+        "locale": "pl-PL"
+      },
+      "anti_hijack": {
+        "confirmation_value": "8812",
+        "deny_on_mismatch": true,
+        "max_per_source_per_hour": 30
+      },
+      "validity": {
+        "deadline": "2026-12-11T21:30:00Z",
+        "max_attempts": 1
+      },
+      "state": "awaiting",
+      "created_at": "2026-12-11T21:28:00Z",
+      "updated_at": "2026-12-11T21:28:00Z",
+      "chain": {
+        "prev": null,
+        "self": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    }
+  },
+  {
+    "name": "basic",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.interaction/v1",
+      "interaction_id": "urn:anonflow:session:3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "initiator": {
+        "system": "subactor",
+        "principal": "service:hr-control",
+        "transport": "rest"
+      },
+      "subject": {
+        "subject_id": "human:founder",
+        "kind": "human",
+        "locale": "pl-PL"
+      },
+      "channel": "device_code",
+      "verb": "confirm",
+      "prompt": {
+        "payload_ref": "vault:example-mailbox#password",
+        "modality_id": "urn:anonflow:modality:device-code",
+        "instruction": "Zatwierdź delegację na 1 godzinę",
+        "locale": "pl-PL"
+      },
+      "authorization": {
+        "vault_lease_ref": "lease:vault/example-mailbox",
+        "ticket_ref": "ticket-001"
+      },
+      "validity": {
+        "deadline": "2026-12-11T15:00:00Z",
+        "max_attempts": 3
+      },
+      "state": "answered",
+      "outcome": {
+        "receipt_ref": "urn:anonflow:receipt:rcpt-20261211-0001",
+        "value": "confirmed"
+      },
+      "created_at": "2026-12-11T14:00:00Z",
+      "updated_at": "2026-12-11T14:02:11Z",
+      "chain": {
+        "prev": null,
+        "self": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  }
+]

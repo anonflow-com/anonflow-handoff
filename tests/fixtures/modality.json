@@ -1,0 +1,73 @@
+[
+  {
+    "name": "inferred-without-consent",
+    "errors": [
+      "True was expected"
+    ],
+    "document": {
+      "schema": "anonflow.modality/v1",
+      "modality_id": "urn:anonflow:modality:gesture-cam",
+      "kind": "gesture",
+      "directions": [
+        "capture"
+      ],
+      "capabilities": {
+        "present": [
+          "none"
+        ],
+        "observed": [],
+        "inferred": [
+          "gesture_recognised"
+        ]
+      },
+      "consent": {
+        "required": false,
+        "purpose": "Recognise a gesture command"
+      }
+    }
+  },
+  {
+    "name": "basic",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.modality/v1",
+      "modality_id": "urn:anonflow:modality:qr-badge",
+      "kind": "qr",
+      "directions": [
+        "present",
+        "capture"
+      ],
+      "capabilities": {
+        "present": [
+          "qr_matrix",
+          "text"
+        ],
+        "observed": [
+          "scan",
+          "code_entry"
+        ],
+        "inferred": [
+          "none"
+        ]
+      },
+      "constraints": {
+        "max_payload_bytes": 2048,
+        "max_duration_ms": 120000,
+        "locales": [
+          "pl-PL",
+          "en-US"
+        ],
+        "offline_capable": true
+      },
+      "consent": {
+        "required": false,
+        "purpose": "Present an authorised payload for scanning"
+      },
+      "device": {
+        "transport": "usb",
+        "address_ref": "env:CAMERA_DEVICE",
+        "requires_pairing": false
+      }
+    }
+  }
+]
