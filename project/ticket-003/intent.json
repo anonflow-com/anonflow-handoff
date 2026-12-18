@@ -1,0 +1,81 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-003",
+  "summary": "Publish draft Anonflow v1 schemas",
+  "workstream": "interfaces",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-003/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "api/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "d37d7b02e136d5a2ef469cbde2c13228d88943c7",
+    "targetBranch": "main",
+    "outcome": "The three draft Anonflow v1 schemas are public at stable addresses.",
+    "nonGoals": [
+      "No service implements or enforces the schemas in this pull request.",
+      "No examples, check script, handoff documents or copied sources."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 3,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep public contracts under api/, which the interfaces workstream owns.",
+      "components": [
+        {
+          "name": "anonflow-v1-schemas",
+          "paths": [
+            "api/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add draft schemas anonflow.interaction/v1, anonflow.modality/v1 and anonflow.receipt/v1."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request; nothing consumes the drafts yet."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -c \"import glob,json,jsonschema; [jsonschema.Draft202012Validator.check_schema(json.load(open(p))) for p in glob.glob('api/schemas/*.json')]\""
+        ],
+        "evidence": "The command ends without an error. The prepared check script reports 15 fixtures and 3 schemas OK."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "git show HEAD -- api"
+        ],
+        "evidence": "The three files were read before publication."
+      }
+    ]
+  }
+}
