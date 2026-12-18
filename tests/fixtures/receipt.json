@@ -1,0 +1,282 @@
+[
+  {
+    "name": "failed-delivery",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.receipt/v1",
+      "receipt_id": "urn:anonflow:receipt:rcpt-20261211-0002",
+      "interaction_id": "urn:anonflow:session:3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "channel": "device_code",
+      "modality_id": "urn:anonflow:modality:device-code",
+      "response": {
+        "kind": "error",
+        "source": "observed",
+        "value": "delivery_failed"
+      },
+      "delivery": {
+        "state": "failed",
+        "at": "2026-12-11T14:05:00Z",
+        "transport_ref": "bridge:exec_0002",
+        "error_code": "smtp_535"
+      },
+      "evidence": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pointer": "audit:/data/audit.jsonl#evt_abc",
+        "retention_days": 30
+      },
+      "chain": {
+        "prev": null,
+        "self": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "signed_by": "anonflow:gateway",
+      "created_at": "2026-12-11T14:02:11Z"
+    }
+  },
+  {
+    "name": "handoff.confirmed",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.receipt/v1",
+      "receipt_id": "urn:anonflow:receipt:handoff-20261211-ok",
+      "interaction_id": "urn:anonflow:session:806c7ff0-9ce5-5d3f-a02b-2bc8de937bd7",
+      "channel": "qr",
+      "modality_id": "urn:anonflow:modality:qr-badge",
+      "response": {
+        "kind": "affirmation",
+        "source": "observed",
+        "value": "confirmed",
+        "confidence": 1.0,
+        "locale": "pl-PL",
+        "normaliser": "personauth-handoff/1"
+      },
+      "delivery": {
+        "state": "read",
+        "at": "2026-12-11T21:09:30Z",
+        "transport_ref": "personauth:handoff/8814"
+      },
+      "evidence": {
+        "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "pointer": "personauth:handoff/8814#audit",
+        "retention_days": 30
+      },
+      "chain": {
+        "prev": null,
+        "self": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "signed_by": "anonflow:gateway",
+      "created_at": "2026-12-11T21:09:30Z"
+    }
+  },
+  {
+    "name": "handoff.hijack-rejected",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.receipt/v1",
+      "receipt_id": "urn:anonflow:receipt:handoff-20261211-hijack",
+      "interaction_id": "urn:anonflow:session:806c7ff0-9ce5-5d3f-a02b-2bc8de937bd7",
+      "channel": "qr",
+      "modality_id": "urn:anonflow:modality:qr-badge",
+      "response": {
+        "kind": "rejection",
+        "source": "observed",
+        "value": "rejected",
+        "reason_code": "confirmation_mismatch",
+        "confidence": 1.0,
+        "locale": "pl-PL"
+      },
+      "delivery": {
+        "state": "read",
+        "at": "2026-12-11T21:09:55Z",
+        "transport_ref": "personauth:handoff/8815"
+      },
+      "evidence": {
+        "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "pointer": "personauth:handoff/8814#audit",
+        "retention_days": 30
+      },
+      "chain": {
+        "prev": null,
+        "self": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "signed_by": "anonflow:gateway",
+      "created_at": "2026-12-11T21:09:30Z"
+    }
+  },
+  {
+    "name": "missing-error-code",
+    "errors": [
+      "'error_code' is a required property"
+    ],
+    "document": {
+      "schema": "anonflow.receipt/v1",
+      "receipt_id": "urn:anonflow:receipt:bad-1",
+      "interaction_id": "urn:anonflow:session:3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "channel": "device_code",
+      "modality_id": "urn:anonflow:modality:device-code",
+      "response": {
+        "kind": "affirmation",
+        "source": "observed",
+        "value": "confirmed",
+        "confidence": 1.0,
+        "locale": "pl-PL",
+        "normaliser": "nl-dsl-llm/1.2"
+      },
+      "delivery": {
+        "state": "failed",
+        "at": "2026-12-11T14:05:00Z"
+      },
+      "evidence": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pointer": "audit:/data/audit.jsonl#evt_abc",
+        "retention_days": 30
+      },
+      "chain": {
+        "prev": null,
+        "self": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "signed_by": "anonflow:gateway",
+      "created_at": "2026-12-11T14:02:11Z"
+    }
+  },
+  {
+    "name": "rejection-without-reason",
+    "errors": [
+      "'reason_code' is a required property"
+    ],
+    "document": {
+      "schema": "anonflow.receipt/v1",
+      "receipt_id": "urn:anonflow:receipt:qr-silent",
+      "interaction_id": "urn:anonflow:session:8a1b2c3d-4e5f-4a6b-7c8d-9e0f1a2b3c4d",
+      "channel": "qr",
+      "modality_id": "urn:anonflow:modality:qr-badge",
+      "response": {
+        "kind": "rejection",
+        "source": "observed",
+        "value": "rejected",
+        "confidence": 1.0,
+        "locale": "pl-PL"
+      },
+      "delivery": {
+        "state": "read",
+        "at": "2026-12-11T14:01:58Z",
+        "transport_ref": "personauth:qr/8813"
+      },
+      "evidence": {
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "pointer": "personauth:qr/8812#audit",
+        "retention_days": 30
+      },
+      "chain": {
+        "prev": null,
+        "self": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "signed_by": "anonflow:gateway",
+      "created_at": "2026-12-11T14:01:40Z"
+    }
+  },
+  {
+    "name": "qr.confirmed",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.receipt/v1",
+      "receipt_id": "urn:anonflow:receipt:qr-20261211-ok",
+      "interaction_id": "urn:anonflow:session:8a1b2c3d-4e5f-4a6b-7c8d-9e0f1a2b3c4d",
+      "channel": "qr",
+      "modality_id": "urn:anonflow:modality:qr-badge",
+      "response": {
+        "kind": "affirmation",
+        "source": "observed",
+        "value": "confirmed",
+        "confidence": 1.0,
+        "locale": "pl-PL",
+        "normaliser": "nl-dsl-llm/1.2"
+      },
+      "delivery": {
+        "state": "read",
+        "at": "2026-12-11T14:01:40Z",
+        "transport_ref": "personauth:qr/8812"
+      },
+      "evidence": {
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "pointer": "personauth:qr/8812#audit",
+        "retention_days": 30
+      },
+      "chain": {
+        "prev": null,
+        "self": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "signed_by": "anonflow:gateway",
+      "created_at": "2026-12-11T14:01:40Z"
+    }
+  },
+  {
+    "name": "qr.hijack-rejected",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.receipt/v1",
+      "receipt_id": "urn:anonflow:receipt:qr-20261211-hijack",
+      "interaction_id": "urn:anonflow:session:8a1b2c3d-4e5f-4a6b-7c8d-9e0f1a2b3c4d",
+      "channel": "qr",
+      "modality_id": "urn:anonflow:modality:qr-badge",
+      "response": {
+        "kind": "rejection",
+        "source": "observed",
+        "value": "rejected",
+        "reason_code": "confirmation_mismatch",
+        "confidence": 1.0,
+        "locale": "pl-PL"
+      },
+      "delivery": {
+        "state": "read",
+        "at": "2026-12-11T14:01:58Z",
+        "transport_ref": "personauth:qr/8813"
+      },
+      "evidence": {
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "pointer": "personauth:qr/8812#audit",
+        "retention_days": 30
+      },
+      "chain": {
+        "prev": null,
+        "self": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "signed_by": "anonflow:gateway",
+      "created_at": "2026-12-11T14:01:40Z"
+    }
+  },
+  {
+    "name": "basic",
+    "errors": [],
+    "document": {
+      "schema": "anonflow.receipt/v1",
+      "receipt_id": "urn:anonflow:receipt:rcpt-20261211-0001",
+      "interaction_id": "urn:anonflow:session:3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "channel": "device_code",
+      "modality_id": "urn:anonflow:modality:device-code",
+      "response": {
+        "kind": "affirmation",
+        "source": "observed",
+        "value": "confirmed",
+        "confidence": 1.0,
+        "locale": "pl-PL",
+        "normaliser": "nl-dsl-llm/1.2"
+      },
+      "delivery": {
+        "state": "read",
+        "at": "2026-12-11T14:02:11Z",
+        "transport_ref": "bridge:exec_0001"
+      },
+      "evidence": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pointer": "audit:/data/audit.jsonl#evt_abc",
+        "retention_days": 30
+      },
+      "chain": {
+        "prev": null,
+        "self": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "signed_by": "anonflow:gateway",
+      "created_at": "2026-12-11T14:02:11Z"
+    }
+  }
+]
