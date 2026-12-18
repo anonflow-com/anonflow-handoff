@@ -1,27 +1,28 @@
-# Anonflow — paczka wydzielona / integracja wielointerfejsowa
+# Anonflow — szkice kontraktów i plan integracji
 
-Stan: 2026-12-18. Publiczne repozytorium `anonflow-com/anonflow-handoff` jest utworzone. To paczka integracyjna, nie odzyskana aplikacja Anonflow ani wdrożenie produkcyjne. Wersja produktu i jego faktyczne API pozostają niepotwierdzone. Nie przypisujemy go automatycznie do uri-pot.
+Anonflow to proponowana wspólna warstwa dla spraw, w których system potrzebuje człowieka: pytań, potwierdzeń, logowania kodem QR i zgód. Jedna sprawa ma mieć ten sam stan niezależnie od tego, czy ktoś widzi ją na stronie, w terminalu czy na telefonie.
 
-## Cel
-Jedno miejsce obsługi interakcji wymagających człowieka i przepływów między systemami: popupy Control, koordynacja zadań, Founder autonomy, autoryzacja, credential leases, tutoriale operacyjne. Jeden kontekst zadania, wiele reprezentacji (WWW, popup, CLI/TUI, MCP, REST, URI, opcjonalnie VUI). Anonflow nie przejmuje statusu Planfile, tożsamości PersonAuth, grantów TellMesh, sekretów Lockerless ani wykonania Cotutorial/UriPot.
+**Stan: szkic.** Nie ma tu działającej aplikacji, a żadna usługa nie korzysta jeszcze z tych schematów. Mogą się zmienić.
 
 ## Zawartość
-- `sources/anonflow/`: cały znaleziony bezpośredni materiał Anonflow i zgłoszenie właściciela.
-- `sources/`: wybrane oryginalne kontrakty i projekty wspierające; indeks pochodzenia i SHA-256.
-- `docs/`: specyfikacja, granice zaufania, migracja, walidacja i procedura lokalna.
-- `config/`: proponowana mapa zależności i punktów integracji; adresy niepotwierdzone pozostają puste.
-- `contracts/`: kontrakt projekcji demonstracyjnej (nie standard upstream).
-- `examples/`: zanonimizowane metadane przykładowego zgłoszenia, bez tokenów.
-- `scripts/`, `tests/`: lokalna projekcja odczytowa i testy, żadnego wykonywania poleceń dostawców.
-- `TODO.md`, `TODO-OWNER.md`, `config/backlog.json`: zadania migracji i zależności.
 
-## Uruchomienie lokalne (Python 3.11+, bez sieci)
-```
-make check
-make test
-make demo
-```
-Otwórz `reports/control-review.html` lokalnie. To statyczna projekcja, nie aktywny panel i nie uprawnienie do zmiany statusu. Stan w przykładzie pochodzi z raportu właściciela, nie z live API. `make demo` tworzy też JSON i tekst z tym samym kontekstem.
+- `api/schemas/`: trzy szkice schematów JSON.
+  - `anonflow.interaction/v1`: jedno pytanie do osoby lub urządzenia, z kanałem, terminem i stanem.
+  - `anonflow.modality/v1`: co kanał potrafi pokazać i odebrać oraz czy wymaga zgody.
+  - `anonflow.receipt/v1`: co dostarczono i jaka była odpowiedź.
+- `tests/`: piętnaście zmyślonych przykładów i test, który je sprawdza.
+- `TODO.md`: propozycje zadań dla integracji z innymi systemami.
+- `project/` i `.governance/`: zasady pracy w repozytorium.
 
-## Następny krok
-Znajdź rzeczywisty checkout Anonflow zgodnie z TODO-OWNER. Ustal faktyczne kontrakty i przypnij rewizje, przetestuj tryb shadow na syntetycznych danych. Dopiero po niezależnej akceptacji przełącz routing Control i Founder. Nie zamykaj PLF-18648 ani nie wznawiaj ticket-637 na podstawie tej paczki.
+## Sprawdzenie schematów
+
+```
+pip install jsonschema
+python3 tests/test_schemas.py
+```
+
+## Granice
+
+Anonflow opisuje rozmowę z człowiekiem, ale nie nadaje uprawnień. Stan zadań pozostaje w Planfile, tożsamość w PersonAuth, zgody w TellMesh, a sekrety w Lockerless. Dokumenty Anonflow zawierają tylko odnośniki do sekretów, nigdy ich wartości.
+
+Adres `$id` każdego schematu prowadzi do pliku w tym repozytorium, bo domena `anonflow.com` ich nie udostępnia.
