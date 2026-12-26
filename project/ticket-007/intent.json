@@ -1,0 +1,88 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-007",
+  "summary": "Add consolidated URG gap question and receipt matching (tc-12)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-007/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/anonflow_handoff/__init__.py",
+    "src/anonflow_handoff/consolidated.py",
+    "tests/test_consolidated.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4fa605a56c2214c317f2c0c39d670cb1fee80b02",
+    "targetBranch": "main",
+    "outcome": "Optional restart-safe consolidation of shared URG gap questions into a single deterministic anonflow.interaction/v1 session URN and fail-closed matching of anonflow.receipt/v1 evidence back to the existing validator.",
+    "nonGoals": [
+      "Couple any base launcher to Anonflow.",
+      "Grant approval or merge authority from receipts.",
+      "Alter existing v1 JSON schemas or fixtures."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add a standalone stdlib Python package under src/anonflow_handoff/ (optional jsonschema validation against api/schemas) plus SQLite INSERT OR IGNORE persistence for restart-safe deduplication and fail-closed receipt matching.",
+      "components": [
+        {
+          "name": "consolidated-gap",
+          "paths": [
+            "src/anonflow_handoff/__init__.py",
+            "src/anonflow_handoff/consolidated.py",
+            "tests/test_consolidated.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "New optional Python module anonflow_handoff exporting interaction_id_for_gap, ConsolidatedGapStore, consolidate_gap_question, GapReceiptMatch, and match_receipt_to_gap."
+      ],
+      "dataChanges": [
+        {
+          "kind": "component-local-state",
+          "component": "consolidated-gap",
+          "description": "Optional caller-supplied SQLite table gap_questions with WAL and synchronous=FULL."
+        }
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 tests/test_schemas.py",
+          "python3 tests/test_consolidated.py",
+          "./project/governance-check.sh",
+          "wellman check"
+        ],
+        "evidence": "Schema and consolidated gap tests pass, governance-check passes with 0 errors, and wellman check reports 0 errors."
+      }
+    ]
+  }
+}

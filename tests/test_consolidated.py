@@ -1,0 +1,224 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for restart-safe consolidated URG gap questions and receipt matching (tc-12)."""
+
+from __future__ import annotations
+
+import copy
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from anonflow_handoff import (
+    ConsolidatedGapStore,
+    consolidate_gap_question,
+    interaction_id_for_gap,
+    match_receipt_to_gap,
+)
+
+DIGEST = "sha256:" + "a" * 64
+
+
+def _base_receipt(interaction_id: str) -> dict:
+    return {
+        "schema": "anonflow.receipt/v1",
+        "receipt_id": "urn:anonflow:receipt:gap-20261226-0001",
+        "interaction_id": interaction_id,
+        "channel": "device_code",
+        "modality_id": "urn:anonflow:modality:device-code",
+        "response": {
+            "kind": "utterance",
+            "source": "observed",
+            "value": "Use the company account.",
+        },
+        "delivery": {
+            "state": "read",
+            "at": "2026-12-26T19:45:00Z",
+            "transport_ref": "device:req-1",
+        },
+        "evidence": {
+            "digest": DIGEST,
+            "pointer": "audit:/gaps.jsonl#1",
+        },
+        "created_at": "2026-12-26T19:45:00Z",
+    }
+
+
+class ConsolidatedGapTests(unittest.TestCase):
+    def test_deterministic_interaction_id_and_restart_idempotency(self) -> None:
+        id_a = interaction_id_for_gap("gap-42", 2, ["taskinity/api", "uritime/uribus"])
+        id_b = interaction_id_for_gap("gap-42", 2, ["uritime/uribus", "taskinity/api", "taskinity/api"])
+        id_next_rev = interaction_id_for_gap("gap-42", 3, ["taskinity/api", "uritime/uribus"])
+        self.assertEqual(id_a, id_b)
+        self.assertNotEqual(id_a, id_next_rev)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "gaps.sqlite"
+            store1 = ConsolidatedGapStore(db)
+            doc1, created1 = consolidate_gap_question(
+                gap_id="gap-42",
+                gap_revision=2,
+                projects=["taskinity/api", "uritime/uribus"],
+                instruction="Which account owns this shared URG gap?",
+                initiator_system="urg",
+                initiator_principal="agent:coordinator",
+                subject_id="owner:tom",
+                created_at="2026-12-26T19:40:00Z",
+                store=store1,
+            )
+            store1.close()
+
+            # Simulate restart with reversed project ordering.
+            store2 = ConsolidatedGapStore(db)
+            doc2, created2 = consolidate_gap_question(
+                gap_id="gap-42",
+                gap_revision=2,
+                projects=["uritime/uribus", "taskinity/api"],
+                instruction="Which account owns this shared URG gap?",
+                initiator_system="urg",
+                initiator_principal="agent:coordinator",
+                subject_id="owner:tom",
+                created_at="2026-12-26T19:41:00Z",
+                store=store2,
+            )
+            store2.close()
+
+        self.assertTrue(created1)
+        self.assertFalse(created2)
+        self.assertEqual(doc1, doc2)
+
+    def test_read_receipt_silence_and_stale_revision_never_close_gap(self) -> None:
+        iid = interaction_id_for_gap("gap-42", 2, ["p1", "p2"])
+
+        read_only = _base_receipt(iid)
+        del read_only["response"]
+        res = match_receipt_to_gap(
+            read_only,
+            expected_interaction_id=iid,
+            expected_gap_id="gap-42",
+            expected_gap_revision=2,
+            observed_gap_revision=2,
+        )
+        self.assertFalse(res.closes_gap)
+        self.assertEqual(res.reason, "read_receipt_without_answer")
+
+        silence = _base_receipt(iid)
+        silence["response"] = {"kind": "silence", "source": "observed"}
+        res = match_receipt_to_gap(
+            silence,
+            expected_interaction_id=iid,
+            expected_gap_id="gap-42",
+            expected_gap_revision=2,
+            observed_gap_revision=2,
+        )
+        self.assertFalse(res.closes_gap)
+        self.assertEqual(res.reason, "silence_does_not_close_gap")
+
+        stale = _base_receipt(iid)
+        res = match_receipt_to_gap(
+            stale,
+            expected_interaction_id=iid,
+            expected_gap_id="gap-42",
+            expected_gap_revision=2,
+            observed_gap_revision=1,
+        )
+        self.assertFalse(res.closes_gap)
+        self.assertEqual(res.reason, "stale_gap_revision")
+
+    def test_fail_closed_checks_and_valid_evidence_match(self) -> None:
+        iid = interaction_id_for_gap("gap-42", 2, ["p1", "p2"])
+
+        wrong_session = _base_receipt(interaction_id_for_gap("gap-99", 1, ["p1"]))
+        self.assertEqual(
+            match_receipt_to_gap(
+                wrong_session,
+                expected_interaction_id=iid,
+                expected_gap_id="gap-42",
+                expected_gap_revision=2,
+            ).reason,
+            "interaction_mismatch",
+        )
+
+        failed = _base_receipt(iid)
+        failed["delivery"] = {"state": "failed", "at": "2026-12-26T19:45:00Z", "error_code": "smtp_535"}
+        self.assertEqual(
+            match_receipt_to_gap(
+                failed,
+                expected_interaction_id=iid,
+                expected_gap_id="gap-42",
+                expected_gap_revision=2,
+            ).reason,
+            "delivery_not_completed",
+        )
+
+        rejected = _base_receipt(iid)
+        rejected["response"] = {"kind": "rejection", "source": "observed", "reason_code": "confirmation_mismatch"}
+        self.assertEqual(
+            match_receipt_to_gap(
+                rejected,
+                expected_interaction_id=iid,
+                expected_gap_id="gap-42",
+                expected_gap_revision=2,
+            ).reason,
+            "response_rejection",
+        )
+
+        inferred_no_consent = _base_receipt(iid)
+        inferred_no_consent["response"]["source"] = "inferred"
+        inferred_no_consent["consent"] = {"granted": False, "purpose": "classifier answer"}
+        self.assertEqual(
+            match_receipt_to_gap(
+                inferred_no_consent,
+                expected_interaction_id=iid,
+                expected_gap_id="gap-42",
+                expected_gap_revision=2,
+            ).reason,
+            "inferred_without_consent",
+        )
+
+        no_evidence = _base_receipt(iid)
+        del no_evidence["evidence"]
+        self.assertEqual(
+            match_receipt_to_gap(
+                no_evidence,
+                expected_interaction_id=iid,
+                expected_gap_id="gap-42",
+                expected_gap_revision=2,
+            ).reason,
+            "missing_evidence_digest",
+        )
+
+        with_secret = copy.deepcopy(_base_receipt(iid))
+        with_secret["response"]["token"] = "nope"
+        self.assertEqual(
+            match_receipt_to_gap(
+                with_secret,
+                expected_interaction_id=iid,
+                expected_gap_id="gap-42",
+                expected_gap_revision=2,
+            ).reason,
+            "secret_field_forbidden",
+        )
+
+        valid = _base_receipt(iid)
+        res = match_receipt_to_gap(
+            valid,
+            expected_interaction_id=iid,
+            expected_gap_id="gap-42",
+            expected_gap_revision=2,
+            observed_gap_revision=2,
+        )
+        self.assertTrue(res.closes_gap)
+        self.assertEqual(res.reason, "matched_evidence_for_validator")
+        self.assertEqual(res.evidence_digest, DIGEST)
+        self.assertEqual(res.answer_value, "Use the company account.")
+        self.assertEqual(res.authority, "ADVISORY_EVIDENCE_ONLY")
+
+
+if __name__ == "__main__":
+    unittest.main()
