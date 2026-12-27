@@ -1,0 +1,71 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-008",
+  "summary": "Bind Planfile GitHub integration with enqueue_on_done",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-008/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".planfile/integrations.oql.planfile.yaml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "1765ad8f12d3bb87970c448a54343df1b2558b83",
+    "targetBranch": "main",
+    "outcome": "Bind .planfile/integrations.oql.planfile.yaml to anonflow-com/anonflow-handoff with enqueue_on_done: true to clear GOV-PLANFILE-SYNC-001.",
+    "nonGoals": [
+      "No runtime code changes."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 5,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Track .planfile/integrations.oql.planfile.yaml declaring integrations.github.repo and sync.enqueue_on_done.",
+      "components": [
+        {
+          "name": "planfile-github-sync",
+          "paths": [
+            ".planfile/integrations.oql.planfile.yaml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore accepted base 1765ad8f12d3bb87970c448a54343df1b2558b83; revert pull request if verification fails."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --actor ci --base 1765ad8f12d3bb87970c448a54343df1b2558b83 --head HEAD"
+        ],
+        "evidence": "Governance check passes and wellman check clears GOV-PLANFILE-SYNC-001."
+      }
+    ]
+  }
+}
