@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -91,6 +93,68 @@ class ConsolidatedGapTests(unittest.TestCase):
         self.assertTrue(created1)
         self.assertFalse(created2)
         self.assertEqual(doc1, doc2)
+
+    def test_bad_receipt_times_never_reach_the_validator(self) -> None:
+        iid = interaction_id_for_gap("gap-42", 2, ["test/api"])
+        for moment in (
+            "2026-02-30T12:00:00Z",
+            "not-a-time",
+            "2026-12-26T19:45:00",
+            "2026-12-26",
+            "2026-12-26T19:45:00+01:60",
+            "2026-12-26T19:45:00+24:00",
+        ):
+            for field in ("created_at", "delivery"):
+                with self.subTest(field=field, moment=moment):
+                    receipt = _base_receipt(iid)
+                    if field == "delivery":
+                        receipt["delivery"]["at"] = moment
+                    else:
+                        receipt[field] = moment
+                    result = match_receipt_to_gap(
+                        receipt,
+                        expected_interaction_id=iid,
+                        expected_gap_id="gap-42",
+                        expected_gap_revision=2,
+                    )
+                    self.assertFalse(result.closes_gap)
+                    self.assertEqual(result.reason, "invalid_receipt_schema")
+                    self.assertIsNone(result.answer_value)
+                    self.assertIsNone(result.evidence_digest)
+
+    def test_bad_clocks_do_not_reserve_the_question(self) -> None:
+        kwargs = dict(
+            gap_id="gap-42",
+            gap_revision=2,
+            projects=["test/api"],
+            instruction="Which test account?",
+            initiator_system="urg",
+            initiator_principal="agent:coordinator",
+            subject_id="owner:test",
+            created_at="2024-02-29T22:17:12.123456+01:30",
+        )
+        with tempfile.TemporaryDirectory() as tmp, contextlib.closing(
+            ConsolidatedGapStore(Path(tmp) / "gaps.sqlite")
+        ) as store:
+            for attr in ("created_at", "deadline"):
+                with self.subTest(field=attr), self.assertRaisesRegex(ValueError, "invalid interaction"):
+                    consolidate_gap_question(**{**kwargs, attr: "2026-02-29T00:00:00Z"}, store=store)
+            item, created = consolidate_gap_question(**kwargs, store=store)
+            self.assertTrue(created)
+            self.assertEqual(item["created_at"], kwargs["created_at"])
+
+    def test_missing_validator_cannot_make_receipts_trusted(self) -> None:
+        iid = interaction_id_for_gap("gap-42", 2, ["test/api"])
+        with patch.dict(sys.modules, {"jsonschema": None}):
+            match = match_receipt_to_gap(
+                _base_receipt(iid),
+                expected_interaction_id=iid,
+                expected_gap_id="gap-42",
+                expected_gap_revision=2,
+            )
+        self.assertFalse(match.closes_gap)
+        self.assertEqual(match.reason, "invalid_receipt_schema")
+        self.assertIsNone(match.answer_value)
 
     def test_read_receipt_silence_and_stale_revision_never_close_gap(self) -> None:
         iid = interaction_id_for_gap("gap-42", 2, ["p1", "p2"])
