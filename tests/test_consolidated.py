@@ -20,6 +20,7 @@ from anonflow_handoff import (
     ConsolidatedGapStore,
     consolidate_gap_question,
     interaction_id_for_gap,
+    load_handoff_json,
     match_receipt_to_gap,
 )
 
@@ -282,6 +283,118 @@ class ConsolidatedGapTests(unittest.TestCase):
         self.assertEqual(res.evidence_digest, DIGEST)
         self.assertEqual(res.answer_value, "Use the company account.")
         self.assertEqual(res.authority, "ADVISORY_EVIDENCE_ONLY")
+
+    def test_bool_and_invalid_revision_fail_closed(self) -> None:
+        iid = interaction_id_for_gap("gap-42", 1, ["p1"])
+        receipt = _base_receipt(iid)
+
+        for bad_expected in (True, False, 0, -1, "1"):
+            with self.subTest(expected_gap_revision=bad_expected), self.assertRaises(ValueError):
+                match_receipt_to_gap(
+                    receipt,
+                    expected_interaction_id=iid,
+                    expected_gap_id="gap-42",
+                    expected_gap_revision=bad_expected,  # type: ignore[arg-type]
+                )
+
+        for bad_observed in (True, False, "1", 1.0):
+            with self.subTest(observed_gap_revision=bad_observed):
+                res = match_receipt_to_gap(
+                    receipt,
+                    expected_interaction_id=iid,
+                    expected_gap_id="gap-42",
+                    expected_gap_revision=1,
+                    observed_gap_revision=bad_observed,  # type: ignore[arg-type]
+                )
+                self.assertFalse(res.closes_gap)
+                self.assertEqual(res.reason, "stale_gap_revision")
+
+    def test_non_mapping_receipt_and_invalid_response_kind_fail_closed(self) -> None:
+        iid = interaction_id_for_gap("gap-42", 2, ["p1"])
+        for bad_receipt in (None, [], "text", 123):
+            with self.subTest(receipt_type=type(bad_receipt).__name__):
+                res = match_receipt_to_gap(
+                    bad_receipt,  # type: ignore[arg-type]
+                    expected_interaction_id=iid,
+                    expected_gap_id="gap-42",
+                    expected_gap_revision=2,
+                )
+                self.assertFalse(res.closes_gap)
+                self.assertEqual(res.reason, "invalid_receipt_type")
+                self.assertIsNone(res.receipt_id)
+
+        for bad_kind in (None, "", 123):
+            with self.subTest(kind=bad_kind):
+                receipt = _base_receipt(iid)
+                receipt["response"]["kind"] = bad_kind
+                # Unmocked schema validation rejects before response inspection.
+                res_schema = match_receipt_to_gap(
+                    receipt,
+                    expected_interaction_id=iid,
+                    expected_gap_id="gap-42",
+                    expected_gap_revision=2,
+                )
+                self.assertFalse(res_schema.closes_gap)
+                self.assertEqual(res_schema.reason, "invalid_receipt_schema")
+
+                # Defense-in-depth guard also rejects if schema validation is bypassed.
+                with patch("anonflow_handoff.consolidated._validate_schema", return_value=[]):
+                    res_guard = match_receipt_to_gap(
+                        receipt,
+                        expected_interaction_id=iid,
+                        expected_gap_id="gap-42",
+                        expected_gap_revision=2,
+                    )
+                self.assertFalse(res_guard.closes_gap)
+                self.assertEqual(res_guard.reason, "invalid_response_kind")
+
+    def test_store_context_manager_and_rejects_nan(self) -> None:
+        iid = interaction_id_for_gap("gap-77", 1, ["p1"])
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "gaps.sqlite"
+            with ConsolidatedGapStore(db) as store:
+                doc, created = consolidate_gap_question(
+                    gap_id="gap-77",
+                    gap_revision=1,
+                    projects=["p1"],
+                    instruction="Confirm store context manager.",
+                    initiator_system="urg",
+                    initiator_principal="agent:coordinator",
+                    subject_id="owner:test",
+                    created_at="2026-12-26T19:40:00Z",
+                    store=store,
+                )
+                self.assertTrue(created)
+                self.assertEqual(store.get(iid), doc)
+
+                bad_doc = copy.deepcopy(doc)
+                bad_doc["confidence"] = float("nan")
+                with self.assertRaises(ValueError):
+                    store.put_once(
+                        interaction=bad_doc,
+                        gap_id="gap-77",
+                        gap_revision=2,
+                        projects=("p1",),
+                    )
+                self.assertIsNone(store.get("urn:anonflow:session:00000000-0000-0000-0000-000000000000"))
+
+    def test_load_handoff_json_strict_validation(self) -> None:
+        self.assertEqual(load_handoff_json('{"ok": true, "n": 1}'), {"ok": True, "n": 1})
+
+        for bad_input in (
+            123,
+            None,
+            '{"a": 1, "a": 2}',
+            '{"x": NaN}',
+            '{"x": Infinity}',
+            '{"x": -Infinity}',
+            '[]',
+            '"text"',
+            '{"token": "nope"}',
+            '{"nested": {"token": "nope"}}',
+        ):
+            with self.subTest(bad_input=bad_input), self.assertRaises(ValueError):
+                load_handoff_json(bad_input)  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":

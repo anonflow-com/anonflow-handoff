@@ -6,6 +6,7 @@ from .consolidated import (
     GapReceiptMatch,
     consolidate_gap_question,
     interaction_id_for_gap,
+    load_handoff_json,
     match_receipt_to_gap,
 )
 
@@ -14,5 +15,6 @@ __all__ = [
     "GapReceiptMatch",
     "consolidate_gap_question",
     "interaction_id_for_gap",
+    "load_handoff_json",
     "match_receipt_to_gap",
 ]
