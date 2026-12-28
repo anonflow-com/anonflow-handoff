@@ -3,7 +3,7 @@
 - **ID**: ticket-012
 - **Owner**: agent:codex
 - **Status**: IN_PROGRESS
-- **Workflow state**: EDIT
+- **Workflow state**: PUBLICATION
 - **Created**: 2026-12-28
 
 ## Goal and scope
@@ -31,3 +31,9 @@ reproduced 16 failing assertions on the base version. All 10 tests pass with
 the minimal jsonschema environment and with its optional RFC 3339 checker.
 Both standalone test entry points pass. The local synthetic readback checks
 preserve silence, stale revision, read-only and valid answer outcomes.
+
+## Delivery
+
+Submit the fix and regression tests to the independent Validator against
+the current main branch. Keep this ticket in progress pending the protected
+merge receipt. The synthetic checks use only the repository examples.
