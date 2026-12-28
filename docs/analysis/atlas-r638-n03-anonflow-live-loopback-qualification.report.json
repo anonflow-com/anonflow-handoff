@@ -1,0 +1,124 @@
+{
+  "schema": "anonflow.atlas-n03-qualification/v1",
+  "atlas_release": "r6.38",
+  "overlay_item": "N03",
+  "task_id": "anonflow-com/anonflow-handoff/tc-12",
+  "recorded_utc": "2026-12-28T21:05:38.539624+00:00",
+  "ticket": "ticket-016",
+  "handoff_revision": "74f352bf00dcf9016ce05e6eaf722534cca68f95",
+  "anonflow_preview_version": "0.5.0.dev1",
+  "execution_authority": false,
+  "auto_import": false,
+  "production_status": "HOLD",
+  "new_canonical_atlas_ids": 0,
+  "handoff_unit_tests": {
+    "passed": 12,
+    "failed": 0,
+    "duration_s": 0.377
+  },
+  "handoff_schema_tests": {
+    "passed": 4,
+    "failed": 0,
+    "duration_s": 0.299
+  },
+  "anonflow_demo": {
+    "checks_passed": 10,
+    "checks_total": 10,
+    "elapsed_s": 0.702,
+    "execution_authorized": false,
+    "live_providers_tested": false
+  },
+  "anonflow_unit_tests": {
+    "passed": 58,
+    "failed": 0,
+    "skipped": 5,
+    "subtests_passed": 108,
+    "duration_s": 3.66,
+    "skip_note": "optional MCP SDK not installed in this venv"
+  },
+  "loopback_live_qualification": {
+    "ok": true,
+    "transport": "127.0.0.1 ephemeral loopback HTTP + CLI + actual server restart + Playwright Chromium",
+    "health_before": {
+      "status": "ok",
+      "profile": "local_preview",
+      "execution_authorized": false
+    },
+    "health_after_restart": {
+      "status": "ok",
+      "profile": "local_preview",
+      "execution_authorized": false
+    },
+    "server_restarted_new_pid": true,
+    "session_keys": [
+      "execution_authorized",
+      "identity_verified",
+      "profile",
+      "subject",
+      "tenant"
+    ],
+    "interaction_id": "urn:anonflow:session:00128cf8-047d-4d92-8927-a718f143786b",
+    "choice": "confirm",
+    "idempotent_retry_replayed": true,
+    "same_receipt_id_on_retry": true,
+    "state_after_restart": "answered",
+    "execution_authorized_flag": false,
+    "receipt_count_after_restart": 1,
+    "receipt_digest": "sha256:01ee7ee74c942eb39e7612636dcfa5207c9f53a15836fcc03b8670ddf6fa8043",
+    "browser_results": [
+      {
+        "profile": "desktop-1280x800",
+        "ok": true,
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "page_errors": 0,
+        "http_errors": [],
+        "app_http_errors": [],
+        "title": "Anonflow — centrum interakcji",
+        "textLen": 907,
+        "hasDemoTitle": true,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "innerWidth": 1280
+      },
+      {
+        "profile": "mobile-390x844",
+        "ok": true,
+        "console_errors": [],
+        "page_errors": 0,
+        "http_errors": [],
+        "app_http_errors": [],
+        "title": "Anonflow — centrum interakcji",
+        "textLen": 798,
+        "hasDemoTitle": true,
+        "overflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    ],
+    "zero_secret_keys": true,
+    "handoff_schema_valid_interaction": true,
+    "handoff_schema_valid_receipt": true,
+    "handoff_match_ok": {
+      "closes_gap": true,
+      "reason": "matched_evidence_for_validator",
+      "authority": "ADVISORY_EVIDENCE_ONLY"
+    },
+    "handoff_tampered_digest_rejected": {
+      "closes_gap": false,
+      "reason": "invalid_receipt_schema"
+    },
+    "handoff_secret_field_rejected": {
+      "closes_gap": false,
+      "reason": "secret_field_forbidden"
+    }
+  },
+  "boundaries": {
+    "loopback_verified": true,
+    "remote_dot_to_localhost_connector": "NOT_RUN_UNKNOWN",
+    "real_personauth_consent": "NOT_RUN",
+    "external_deployment_exchange_anonflow_com": "HOLD",
+    "anonflow_repo_modified": false
+  }
+}
