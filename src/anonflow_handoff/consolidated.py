@@ -38,6 +38,35 @@ _CLOSING_RESPONSE_KINDS = frozenset({"affirmation", "utterance", "code", "signal
 _COMPLETED_DELIVERY_STATES = frozenset({"delivered", "read"})
 
 
+def _no_duplicate_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
+def _reject_non_finite(token: str) -> Any:
+    raise ValueError(f"non-finite JSON constant: {token}")
+
+
+def load_handoff_json(text: str) -> dict[str, Any]:
+    """Parse a JSON object strictly, rejecting duplicate keys, non-finite numbers, and secrets."""
+    if not isinstance(text, str):
+        raise ValueError("JSON input must be a string")
+    parsed = json.loads(
+        text,
+        object_pairs_hook=_no_duplicate_pairs,
+        parse_constant=_reject_non_finite,
+    )
+    if not isinstance(parsed, dict):
+        raise ValueError("JSON root must be an object")
+    if _has_secret_key(parsed):
+        raise ValueError("JSON payload must not contain secret fields")
+    return parsed
+
+
 def _canonical_projects(projects: Iterable[str]) -> tuple[str, ...]:
     cleaned = sorted({p.strip() for p in projects if isinstance(p, str) and p.strip()})
     if not cleaned:
@@ -127,6 +156,12 @@ class ConsolidatedGapStore:
         )
         self._conn.commit()
 
+    def __enter__(self) -> ConsolidatedGapStore:
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        self.close()
+
     def close(self) -> None:
         self._conn.close()
 
@@ -146,7 +181,7 @@ class ConsolidatedGapStore:
         projects: tuple[str, ...],
     ) -> tuple[dict[str, Any], bool]:
         interaction_id = str(interaction["interaction_id"])
-        encoded = json.dumps(dict(interaction), sort_keys=True, separators=(",", ":"))
+        encoded = json.dumps(dict(interaction), sort_keys=True, separators=(",", ":"), allow_nan=False)
         cur = self._conn.execute(
             """
             INSERT OR IGNORE INTO gap_questions
@@ -267,7 +302,14 @@ def match_receipt_to_gap(
     Read receipts without an answer, silence responses, and answers belonging to a stale
     gap revision never close the gap.
     """
-    receipt_id = receipt.get("receipt_id") if isinstance(receipt.get("receipt_id"), str) else None
+    if type(expected_gap_revision) is not int or expected_gap_revision < 1:
+        raise ValueError("expected_gap_revision must be a positive integer")
+
+    receipt_id = (
+        receipt.get("receipt_id")
+        if isinstance(receipt, Mapping) and isinstance(receipt.get("receipt_id"), str)
+        else None
+    )
 
     def _reject(reason: str) -> GapReceiptMatch:
         return GapReceiptMatch(
@@ -279,13 +321,17 @@ def match_receipt_to_gap(
             receipt_id=receipt_id,
         )
 
+    if not isinstance(receipt, Mapping):
+        return _reject("invalid_receipt_type")
     if _has_secret_key(receipt):
         return _reject("secret_field_forbidden")
     if _validate_schema(receipt, "receipt", schema_dir):
         return _reject("invalid_receipt_schema")
     if receipt.get("interaction_id") != expected_interaction_id:
         return _reject("interaction_mismatch")
-    if observed_gap_revision is not None and observed_gap_revision != expected_gap_revision:
+    if observed_gap_revision is not None and (
+        type(observed_gap_revision) is not int or observed_gap_revision != expected_gap_revision
+    ):
         return _reject("stale_gap_revision")
 
     delivery = receipt.get("delivery")
@@ -297,6 +343,8 @@ def match_receipt_to_gap(
         return _reject("read_receipt_without_answer")
 
     kind = response.get("kind")
+    if not isinstance(kind, str) or not kind:
+        return _reject("invalid_response_kind")
     if kind == "silence":
         return _reject("silence_does_not_close_gap")
     if kind not in _CLOSING_RESPONSE_KINDS:
