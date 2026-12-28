@@ -3,8 +3,10 @@
 Run: python3 tests/test_schemas.py   (needs the jsonschema package)
 """
 import json
+import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from jsonschema import Draft202012Validator
 
@@ -44,6 +46,18 @@ class SchemaExamples(unittest.TestCase):
             with self.subTest(kind=kind, name=case["name"]):
                 found = [error.message for error in errors]
                 self.assertEqual(found, case["errors"])
+
+    def test_interaction_and_receipt_examples_enforce_wire_times(self):
+        # Exercise the same validation boundary as tc-12 in the minimal schema CI job.
+        with patch.object(sys, "path", [str(ROOT.parent / "src"), *sys.path]):
+            from anonflow_handoff.consolidated import _validate_schema
+
+        for kind in ("interaction", "receipt"):
+            doc = next(case["document"] for group, case, errors in self.cases() if group == kind and not errors)
+            with self.subTest(kind=kind):
+                self.assertEqual(_validate_schema(doc, kind, None), [])
+                malformed = {**doc, "created_at": "2026-02-30T12:00:00Z"}
+                self.assertTrue(_validate_schema(malformed, kind, None))
 
     def test_each_schema_accepts_an_example(self):
         accepted = {kind for kind, _, errors in self.cases() if not errors}

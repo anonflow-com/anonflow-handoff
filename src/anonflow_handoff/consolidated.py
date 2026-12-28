@@ -14,6 +14,7 @@ import sqlite3
 import uuid
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -56,17 +57,40 @@ def _has_secret_key(node: Any) -> bool:
     return False
 
 
+# fromisoformat alone accepts naive timestamps, arbitrary separators and basic ISO dates.
+_DATE_TIME = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"(?:[.][0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])"
+)
+
+
+def _valid_date_time(value: object) -> bool:
+    """Check the wire layout and calendar without jsonschema's optional format plugins."""
+    if not isinstance(value, str):
+        return True  # Types are checked separately by the schema.
+    if not _DATE_TIME.fullmatch(value):
+        return False
+    try:
+        datetime.fromisoformat(value.upper().replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return True
+
+
 def _validate_schema(document: Mapping[str, Any], schema_name: str, schema_dir: Path | None) -> list[str]:
     base = schema_dir or DEFAULT_SCHEMA_DIR
     schema_path = base / f"anonflow.{schema_name}.v1.schema.json"
     if not schema_path.is_file():
         return [f"schema_missing:{schema_name}"]
     try:
-        from jsonschema import Draft202012Validator
+        from jsonschema import Draft202012Validator, FormatChecker
     except ImportError:
-        return []
+        return ["schema_validator_missing"]
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    return [error.message for error in Draft202012Validator(schema).iter_errors(document)]
+    checker = FormatChecker(formats=[])
+    checker.checks("date-time")(_valid_date_time)
+    validator = Draft202012Validator(schema, format_checker=checker)
+    return [error.message for error in validator.iter_errors(document)]
 
 
 def interaction_id_for_gap(gap_id: str, gap_revision: int, projects: Iterable[str]) -> str:
