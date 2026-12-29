@@ -1,0 +1,43 @@
+{
+  "schema": "wellmanifest.urg/criterion-evidence-record/v1alpha1",
+  "task_ref": "anonflow-com/anonflow-handoff/tc-12",
+  "repository": "anonflow-com/anonflow-handoff",
+  "pr_number": 14,
+  "pr_url": "https://github.com/anonflow-com/anonflow-handoff/pull/14",
+  "head_sha": "5fa5a5fe029667a07d1f4458e9e22f6c17a4123f",
+  "merge_commit": "7ee5dbff3cd82f282097110f3586745be0010c07",
+  "review_id": "PRR_kwDOWYk6os8AAAABhamp5w",
+  "fixture_files": {
+    "src/anonflow_handoff/consolidated.py": "ec86e03e5a0f005f1d63382ec442f984a42b918217667dc3f924f6654a08b05e"
+  },
+  "evidence_records": [
+    {
+      "criterion_id": "anonflow-com/anonflow-handoff/tc-12#primary:b7e2ef20711f2a8f",
+      "criterion_version": 1,
+      "criterion_sha256": "b7e2ef20711f2a8f729f27ba85eb7b236dd9dbc93a522be62dc9773b653b335d",
+      "inventory": "development/walidacja/r618/criterion-inventory.json",
+      "source": "github.com/anonflow-com/anonflow-handoff/pull/14@7ee5dbff3cd82f282097110f3586745be0010c07",
+      "observed_at": "2026-12-28T22:43:01Z",
+      "actor": "tom-sapletta-com",
+      "verifier_actor": "app/ifuri-validator-agent",
+      "verification_command": "PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_consolidated.py' -v",
+      "authority": false,
+      "acceptance_granted": false,
+      "production_gate": "HOLD"
+    },
+    {
+      "criterion_id": "anonflow-com/anonflow-handoff/tc-12#r68-residual:ed4102072086de3c",
+      "criterion_version": 1,
+      "criterion_sha256": "ed4102072086de3c3662e6b3204162db22da8ff2ed5726523abc31464226a809",
+      "inventory": "development/walidacja/r618/criterion-inventory.json",
+      "source": "github.com/anonflow-com/anonflow-handoff/pull/14@7ee5dbff3cd82f282097110f3586745be0010c07",
+      "observed_at": "2026-12-28T22:43:01Z",
+      "actor": "tom-sapletta-com",
+      "verifier_actor": "app/ifuri-validator-agent",
+      "verification_command": "PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_consolidated.py' -v",
+      "authority": false,
+      "acceptance_granted": false,
+      "production_gate": "HOLD"
+    }
+  ]
+}
