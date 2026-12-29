@@ -1,0 +1,94 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-019",
+  "summary": "Add read-only DockURI catalog and Atlas r6.52 synthetic roundtrip report",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-019/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/dockuri.json",
+    "docs/README.md",
+    "docs/analysis/atlas-r652-anonflow-synthetic-roundtrip-and-dockuri-qualification.md",
+    "docs/analysis/atlas-r652-anonflow-synthetic-roundtrip-and-dockuri-qualification.report.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "771a780aa25fe6b9c5c4c19ffce2ac6b1a942ea4",
+    "targetBranch": "main",
+    "outcome": "Declare closed read-only operations/dockuri.json catalog (4 pure ops, grants_execution_authority=false) for anonflow-handoff and publish governed Atlas r6.52 analysis documenting the P2 synthetic private artifact roundtrip boundary, 8-repo cross-resolver parity (42/42 logic_urns), and 18-operation isolated synthetic invocation matrix.",
+    "nonGoals": [
+      "Do not build a new transport or claim a verified live bridge.",
+      "Do not modify src/, tests/, api/, or pre-existing docs/analysis/atlas-r638-n03-*.",
+      "Do not grant execution, auto-import, acceptance, or production authority."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add operations/dockuri.json (wellmanifest.dockuri/manifest/v1, catalog_only_no_execution_grant, grants_execution_authority=false) and governed docs/analysis/atlas-r652-anonflow-synthetic-roundtrip-and-dockuri-qualification.{md,report.json} linked from docs/README.md with zero new runtime dependencies.",
+      "components": [
+        {
+          "name": "dockuri-manifest",
+          "paths": [
+            "operations/dockuri.json"
+          ]
+        },
+        {
+          "name": "r652-qualification-report",
+          "paths": [
+            "docs/README.md",
+            "docs/analysis/atlas-r652-anonflow-synthetic-roundtrip-and-dockuri-qualification.md",
+            "docs/analysis/atlas-r652-anonflow-synthetic-roundtrip-and-dockuri-qualification.report.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add read-only operations/dockuri.json catalog declaring proc://anonflow-handoff/.../v1 URIs."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q"
+        ],
+        "evidence": "All existing tests pass (24 passed, 84 subtests) and all 4 runtimeRefs in operations/dockuri.json import as callables."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 wellman errors and GOV-PASS."
+      }
+    ]
+  }
+}
