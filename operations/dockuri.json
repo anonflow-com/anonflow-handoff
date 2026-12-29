@@ -1,0 +1,125 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "anonflow-handoff",
+  "repository": "https://github.com/anonflow-com/anonflow-handoff",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "evaluate_artifact_exchange_handoff",
+      "name": "evaluate_artifact_exchange_handoff",
+      "uri": "proc://anonflow-handoff/evaluate-artifact-exchange-handoff/v1",
+      "desc": "Evaluate a controlled artifact exchange handoff fail-closed against existing interaction, modality, and receipt schemas without granting execution or auto-import authority.",
+      "effects": ["pure"],
+      "runtimeRef": "src/anonflow_handoff/artifact_exchange.py:evaluate_artifact_exchange_handoff",
+      "tags": ["anonflow", "tc-12", "artifact-exchange", "readback"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["exchange_manifest", "grant", "interaction", "modality", "receipt", "now"],
+        "properties": {
+          "exchange_manifest": {"type": "object"},
+          "grant": {"type": "object"},
+          "interaction": {"type": "object"},
+          "modality": {"type": "object"},
+          "receipt": {"type": "object"},
+          "now": {"type": "string"},
+          "expected_artifact_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+          "transport": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "schema",
+          "status",
+          "reasons",
+          "authority",
+          "execution_authorized",
+          "auto_import",
+          "live_bridge_verified"
+        ],
+        "properties": {
+          "schema": {"const": "anonflow.artifact-exchange-decision/v1"},
+          "status": {"type": "string", "enum": ["ACCEPTED_FOR_READBACK", "HOLD", "DENIED"]},
+          "reasons": {"type": "array", "items": {"type": "string"}},
+          "authority": {"type": "object"},
+          "execution_authorized": {"const": false},
+          "auto_import": {"const": false},
+          "live_bridge_verified": {"const": false}
+        }
+      }
+    },
+    {
+      "id": "load_handoff_json",
+      "name": "load_handoff_json",
+      "uri": "proc://anonflow-handoff/load-handoff-json/v1",
+      "desc": "Parse a JSON object strictly while rejecting duplicate keys, non-finite constants, and secret keys.",
+      "effects": ["pure"],
+      "runtimeRef": "src/anonflow_handoff/consolidated.py:load_handoff_json",
+      "tags": ["anonflow", "tc-12", "json", "readback"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "consolidate_gap_question",
+      "name": "consolidate_gap_question",
+      "uri": "proc://anonflow-handoff/consolidate-gap-question/v1",
+      "desc": "Build a deterministic, read-only consolidated gap question artifact for human review without granting execution authority.",
+      "effects": ["pure"],
+      "runtimeRef": "src/anonflow_handoff/consolidated.py:consolidate_gap_question",
+      "tags": ["anonflow", "tc-12", "gap", "consolidation"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gap_id", "gap_revision", "projects", "instruction"],
+        "properties": {
+          "gap_id": {"type": "string"},
+          "gap_revision": {"type": "integer", "minimum": 1},
+          "projects": {"type": "array", "items": {"type": "string"}},
+          "instruction": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "match_receipt_to_gap",
+      "name": "match_receipt_to_gap",
+      "uri": "proc://anonflow-handoff/match-receipt-to-gap/v1",
+      "desc": "Verify that a receipt matches the expected interaction ID, gap ID, and gap revision fail-closed.",
+      "effects": ["pure"],
+      "runtimeRef": "src/anonflow_handoff/consolidated.py:match_receipt_to_gap",
+      "tags": ["anonflow", "tc-12", "receipt", "verification"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt",
+          "expected_interaction_id",
+          "expected_gap_id",
+          "expected_gap_revision"
+        ],
+        "properties": {
+          "receipt": {"type": "object"},
+          "expected_interaction_id": {"type": "string"},
+          "expected_gap_id": {"type": "string"},
+          "expected_gap_revision": {"type": "integer", "minimum": 1}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}

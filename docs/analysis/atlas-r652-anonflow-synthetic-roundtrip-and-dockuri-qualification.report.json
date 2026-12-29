@@ -1,0 +1,55 @@
+{
+  "schema": "atlas-r652-anonflow-synthetic-roundtrip-and-dockuri-qualification/v1",
+  "release": "r6.52",
+  "ticket": "ticket-019",
+  "repository": "anonflow-com/anonflow-handoff",
+  "source_revision": "771a780aa25fe6b9c5c4c19ffce2ac6b1a942ea4",
+  "captured_at": "2026-12-29T11:36:00Z",
+  "new_canonical_ids_created": 0,
+  "execution_authority": false,
+  "auto_import": false,
+  "acceptance_granted": false,
+  "live_bridge_verified": false,
+  "production_gate": "HOLD",
+  "dockuri_catalog": {
+    "path": "operations/dockuri.json",
+    "schema": "wellmanifest.dockuri/manifest/v1",
+    "authority": "catalog_only_no_execution_grant",
+    "grants_execution_authority": false,
+    "operations_count": 4,
+    "operation_ids": [
+      "evaluate_artifact_exchange_handoff",
+      "load_handoff_json",
+      "consolidate_gap_question",
+      "match_receipt_to_gap"
+    ],
+    "effects": ["pure"]
+  },
+  "cross_resolver_parity_8_repos": {
+    "manifests_loaded": 8,
+    "total_operations": 42,
+    "logic_urn_matches": 42,
+    "all_logic_urns_match": true,
+    "logical_name_collisions": {},
+    "registry_projections_sha256": "sha256:35d8966c9a6e1f1631208711d6fa7654bd43b9e2f4f814e3267f4dbad5f5d255",
+    "uriprocess_resolution_digest": "sha256:2136fa95123d194e27fcfc21de15d29fc16f5ca2a270d444471bd80736e7d6e9",
+    "grants_execution_authority": false
+  },
+  "isolated_synthetic_invocation_matrix": {
+    "total_ops": 18,
+    "repos_covered": 9,
+    "executed_fail_closed_or_pure_pass": 17,
+    "callable_signature_gaps": 1,
+    "findings": [
+      {
+        "repo": "wellmanifest/scope",
+        "op_id": "criterion_readback",
+        "gap": "TypeError: requires Python reader and evaluate callbacks not serializable in JSON inputSchema"
+      }
+    ]
+  },
+  "docs_prepare_plan_sha256": "73608b84da908d28b0f84a36de2cd06ea14a31241f1a56333ce021a99a95bd38",
+  "preexisting_docs_findings_out_of_scope": [
+    "docs/analysis/atlas-r638-n03-anonflow-live-loopback-qualification.md"
+  ]
+}
