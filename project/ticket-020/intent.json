@@ -1,0 +1,81 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-020",
+  "summary": "Add DockURI conformance and P2 synthetic private artifact roundtrip tests",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-020/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tests/test_synthetic_roundtrip_and_dockuri.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "1fcffb28b8f0797ea015ce9fc2d974b60f93ec01",
+    "targetBranch": "main",
+    "outcome": "Verify operations/dockuri.json (PR #16) strict JSON, read-only authority flags, secret-freedom, and live callable runtimeRefs, and exercise Atlas r6.52 P2 synthetic private artifact roundtrip invariants (SHA-256 bound payloads, verified vs unverified transports, and fail-closed denials) without modifying src/.",
+    "nonGoals": [
+      "Do not modify src/, api/, operations/dockuri.json, or docs/.",
+      "Do not duplicate existing test_artifact_exchange_handoff.py cases verbatim.",
+      "Do not claim a live bridge or grant execution authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add pure-stdlib tests/test_synthetic_roundtrip_and_dockuri.py validating operations/dockuri.json and running end-to-end synthetic roundtrip checks over evaluate_artifact_exchange_handoff.",
+      "components": [
+        {
+          "name": "dockuri-and-roundtrip-tests",
+          "paths": [
+            "tests/test_synthetic_roundtrip_and_dockuri.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q"
+        ],
+        "evidence": "All existing and new DockURI + roundtrip tests pass with 0 skipped."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "ruff check tests/test_synthetic_roundtrip_and_dockuri.py",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 ruff errors and GOV-PASS."
+      }
+    ]
+  }
+}
