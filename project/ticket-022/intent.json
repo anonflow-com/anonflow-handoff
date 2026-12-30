@@ -1,0 +1,74 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-022",
+  "summary": "Close remaining four outputSchemas in operations/dockuri.json",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-022/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/dockuri.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "9834aec319a2b18fd671bdd3346c6980cde79c28",
+    "targetBranch": "main",
+    "outcome": "Close the remaining four non-closed outputSchemas (3 bare_object, 1 open_object) in operations/dockuri.json to match exact live return shapes of src/anonflow_handoff/{artifact_exchange,consolidated}.py without changing src/, tests/, or inputSchemas.",
+    "nonGoals": [
+      "Modifying src/*, tests/*, or api/* in this integration workstream ticket.",
+      "Adding new catalog operations or granting execution, auto-import, acceptance, or live-bridge authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Tighten the four wellmanifest.dockuri/manifest/v1 outputSchema definitions in operations/dockuri.json to match exact live return shapes and non-authority constants.",
+      "components": [
+        {
+          "name": "dockuri-manifest",
+          "paths": [
+            "operations/dockuri.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh",
+          "PYTHONDONTWRITEBYTECODE=1 wellman check"
+        ],
+        "evidence": "project/ticket-022/README.md"
+      }
+    ]
+  }
+}

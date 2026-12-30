@@ -30,10 +30,19 @@
       },
       "outputSchema": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "schema",
+          "exchange_id",
+          "scope_ref",
+          "audience",
+          "transport",
           "status",
           "reasons",
+          "artifact_sha256",
+          "receipt_id",
+          "interaction_id",
+          "modality_id",
           "authority",
           "execution_authorized",
           "auto_import",
@@ -41,9 +50,27 @@
         ],
         "properties": {
           "schema": {"const": "anonflow.artifact-exchange-decision/v1"},
+          "exchange_id": {"type": "string"},
+          "scope_ref": {"type": "string"},
+          "audience": {"type": "string"},
+          "transport": {"type": "string"},
           "status": {"type": "string", "enum": ["ACCEPTED_FOR_READBACK", "HOLD", "DENIED"]},
           "reasons": {"type": "array", "items": {"type": "string"}},
-          "authority": {"type": "object"},
+          "artifact_sha256": {"type": "string"},
+          "receipt_id": {"type": "string"},
+          "interaction_id": {"type": "string"},
+          "modality_id": {"type": "string"},
+          "authority": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["read", "export", "accept", "execute"],
+            "properties": {
+              "read": {"type": "boolean"},
+              "export": {"type": "boolean"},
+              "accept": {"type": "boolean"},
+              "execute": {"const": false}
+            }
+          },
           "execution_authorized": {"const": false},
           "auto_import": {"const": false},
           "live_bridge_verified": {"const": false}
@@ -67,7 +94,10 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": {
+          "type": ["string", "number", "boolean", "object", "array", "null"]
+        }
       }
     },
     {
@@ -90,7 +120,155 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schema",
+              "interaction_id",
+              "initiator",
+              "subject",
+              "channel",
+              "verb",
+              "prompt",
+              "authorization",
+              "state",
+              "created_at"
+            ],
+            "properties": {
+              "schema": {"const": "anonflow.interaction/v1"},
+              "interaction_id": {"type": "string", "minLength": 1},
+              "initiator": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["system", "principal", "transport"],
+                "properties": {
+                  "system": {"type": "string"},
+                  "principal": {"type": "string"},
+                  "transport": {"type": "string"}
+                }
+              },
+              "subject": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["subject_id", "kind"],
+                "properties": {
+                  "subject_id": {"type": "string"},
+                  "kind": {"const": "human"}
+                }
+              },
+              "channel": {"type": "string", "minLength": 1},
+              "verb": {"type": "string", "enum": ["ask", "confirm"]},
+              "prompt": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["payload_ref", "modality_id", "instruction"],
+                "properties": {
+                  "payload_ref": {"type": "string"},
+                  "modality_id": {"type": "string"},
+                  "instruction": {"type": "string"}
+                }
+              },
+              "authorization": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["ticket_ref"],
+                "properties": {
+                  "ticket_ref": {"type": "string"}
+                }
+              },
+              "validity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["deadline"],
+                "properties": {
+                  "deadline": {"type": "string"}
+                }
+              },
+              "state": {"const": "created"},
+              "created_at": {"type": "string", "minLength": 1}
+            }
+          },
+          {"type": "boolean"}
+        ],
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema",
+                "interaction_id",
+                "initiator",
+                "subject",
+                "channel",
+                "verb",
+                "prompt",
+                "authorization",
+                "state",
+                "created_at"
+              ],
+              "properties": {
+                "schema": {"const": "anonflow.interaction/v1"},
+                "interaction_id": {"type": "string", "minLength": 1},
+                "initiator": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["system", "principal", "transport"],
+                  "properties": {
+                    "system": {"type": "string"},
+                    "principal": {"type": "string"},
+                    "transport": {"type": "string"}
+                  }
+                },
+                "subject": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["subject_id", "kind"],
+                  "properties": {
+                    "subject_id": {"type": "string"},
+                    "kind": {"const": "human"}
+                  }
+                },
+                "channel": {"type": "string", "minLength": 1},
+                "verb": {"type": "string", "enum": ["ask", "confirm"]},
+                "prompt": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["payload_ref", "modality_id", "instruction"],
+                  "properties": {
+                    "payload_ref": {"type": "string"},
+                    "modality_id": {"type": "string"},
+                    "instruction": {"type": "string"}
+                  }
+                },
+                "authorization": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["ticket_ref"],
+                  "properties": {
+                    "ticket_ref": {"type": "string"}
+                  }
+                },
+                "validity": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["deadline"],
+                  "properties": {
+                    "deadline": {"type": "string"}
+                  }
+                },
+                "state": {"const": "created"},
+                "created_at": {"type": "string", "minLength": 1}
+              }
+            },
+            {"type": "boolean"}
+          ]
+        }
       }
     },
     {
@@ -118,7 +296,30 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "closes_gap",
+          "reason",
+          "interaction_id",
+          "gap_id",
+          "gap_revision",
+          "receipt_id",
+          "evidence_digest",
+          "answer_value",
+          "authority"
+        ],
+        "properties": {
+          "closes_gap": {"type": "boolean"},
+          "reason": {"type": "string", "minLength": 1},
+          "interaction_id": {"type": "string"},
+          "gap_id": {"type": "string"},
+          "gap_revision": {"type": "integer", "minimum": 1},
+          "receipt_id": {"type": ["string", "null"]},
+          "evidence_digest": {"type": ["string", "null"]},
+          "answer_value": {"type": ["string", "null"]},
+          "authority": {"const": "ADVISORY_EVIDENCE_ONLY"}
+        }
       }
     }
   ]
