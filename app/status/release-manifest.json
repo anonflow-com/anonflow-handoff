@@ -1,0 +1,21 @@
+{
+  "domain": "status.anonflow.com",
+  "file_sha256": {
+    ".htaccess": "d8f8aa87984fd5c02f99ae7e923585a56b7f19d3e66d4c8fc95b6202ffb5347f",
+    "app.js": "8a56ba416a635400c672cf291de99f7b6a3a035be9005a56bca23e70e9a3f202",
+    "favicon.svg": "b7414e24dd34eb4f8851e776b5832f2a06662b41fdf882e2d4258902ea02d516",
+    "health.php": "9b2594c51cca113aa68b6e873dda2cfeba97bce16f1749493527ef247f46c5c3",
+    "index.php": "98ac3dcbf63cc81de214ef56533218ea84d5d27f2e43e63009be2fb8b2a0fe68",
+    "style.css": "30023d93d0e32e7ec48592e051c83874158fe23404d1cdcefa9e72d2f9858419"
+  },
+  "release_files": [
+    ".htaccess",
+    "app.js",
+    "health.php",
+    "index.php",
+    "style.css"
+  ],
+  "release_fingerprint": "6e5bf358af28956268f346fff41611ef3afba64d663991c0d6b5eb6458f308bc",
+  "schema": "wellmanifest.status/public-portal/v1",
+  "service": "anonflow-public-status"
+}

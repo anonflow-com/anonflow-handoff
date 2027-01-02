@@ -1,0 +1,37 @@
+{
+  "schema": "wellmanifest.status/public-portal-targets/v1",
+  "service": "anonflow-public-status",
+  "brand": "Anonflow",
+  "eyebrow": "ANONFLOW INTERACTIONS",
+  "title": "Status usług Anonflow",
+  "intro": "Publiczny widok dostępności usług Anonflow. Dostępność HTTP i zgodność publikacji są raportowane oddzielnie; odpowiedź w Anonflow nie nadaje uprawnień wykonawczych.",
+  "domain": "status.anonflow.com",
+  "parent_domain": "anonflow.com",
+  "accent_color": "#a78bfa",
+  "footer_links": [
+    { "label": "Anonflow", "url": "https://anonflow.com/" },
+    { "label": "PersonAuth Status", "url": "https://status.personauth.com/" },
+    { "label": "Onitok.com Status", "url": "https://status.onitok.com/" },
+    { "label": "Onitok.net Status", "url": "https://status.onitok.net/" },
+    { "label": "Subactor Status", "url": "https://status.subactor.com/" }
+  ],
+  "targets": [
+    {
+      "id": "anonflow-com",
+      "repository": "anonflow-com/anonflow-handoff",
+      "label": "Anonflow Portal",
+      "domain": "anonflow.com",
+      "url": "https://anonflow.com/",
+      "accepted_statuses": [200]
+    },
+    {
+      "id": "status-anonflow-com",
+      "repository": "anonflow-com/anonflow-handoff",
+      "label": "Status Anonflow",
+      "domain": "status.anonflow.com",
+      "url": "https://status.anonflow.com/health.php",
+      "self": true,
+      "verification": { "mode": "json_subset" }
+    }
+  ]
+}
